@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hasil Laboratorium - Rumah Sakit Imanuel</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="main-header">
+        <div class="header-content">
+            <h1 class="logo">RS Imanuel</h1>
+            <nav class="main-nav">
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="data_pasien.html">Data Pasien</a></li>
+                    <li><a href="data_hasil_lab.html" class="active">Data Hasil Lab</a></li>
+                    <li><a href="jadwal dokter.html">Jadwal Dokter</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="page-content">
+        <section class="form-section">
+            <div class="container">
+                <div class="card form-card">
+                    <h2>Input Data Hasil Lab</h2>
+                    <form id="labForm">
+                        <input type="hidden" id="pasienId">
+                        <div class="form-group">
+                            <label for="hemogoblin">Hemogoblin:</label>
+                            <input type="text" id="hemogoblin" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="hematokrit">Hematokrit:</label>
+                            <input type="text" id="hematokrit" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="leukosit">Leukosit:</label>
+                            <input type="text" id="leukosit" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="eritrosit">Eritrosit:</label>
+                            <input type="text" id="eritrosit" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="trombosit">Trombosit:</label>
+                            <input type="text" id="trombosit" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="ast">AST:</label>
+                            <input type="text" id="ast" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="alt">ALT:</label>
+                            <input type="text" id="alt" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="bhsag">HBsAg:</label>
+                            <input type="text" id="bhsag" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="mcv">MCV:</label>
+                            <input type="text" id="mcv" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="mch">MCH:</label>
+                            <input type="text" id="mch" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="mchc">MCHC:</label>
+                            <input type="text" id="mchc" required>
+                        </div>
+                        <button type="submit" id="submitBtn">Simpan Data</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <section class="table-section">
+            <div class="container">
+                <div class="card table-card">
+                    <h2>Data Pasien</h2>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Nama</th>
+                                    <th>Alamat</th>
+                                    <th>Tanggal</th>
+                                    <th>Hemogoblin</th>
+                                    <th>Hematokrit</th>
+                                    <th>Leukosit</th>
+                                    <th>Eritrosit</th>
+                                    <th>Trombosit</th>
+                                    <th>AST</th>
+                                    <th>ALT</th>
+                                    <th>HBsAg</th>
+                                    <th>MCV</th>
+                                    <th>MCH</th>
+                                    <th>MCHC</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pasienList"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="main-footer">
+        <p>Hak Cipta © 2025 Rumah Sakit Imanuel. Semua Hak Dilindungi.</p>
+    </footer>
+
+    <script>
+        function getPasienData() {
+            const pasienList = localStorage.getItem('pasienList');
+            return pasienList ? JSON.parse(pasienList) : [];
+        }
+
+        function savePasienData(pasienArray) {
+            localStorage.setItem('pasienList', JSON.stringify(pasienArray));
+        }
+
+        function editData(id) {
+            const pasienList = getPasienData();
+            const pasien = pasienList.find(p => p.id === id);
+
+            if (pasien) {
+                document.getElementById('pasienId').value = pasien.id;
+                // Menggunakan .replace untuk memastikan input field menampilkan nilai dengan koma jika disimpan dengan titik
+                document.getElementById('hemogoblin').value = String(pasien.hemogoblin || '').replace('.', ',');
+                document.getElementById('hematokrit').value = String(pasien.hematokrit || '').replace('.', ',');
+                document.getElementById('leukosit').value = String(pasien.leukosit || '').replace('.', ',');
+                document.getElementById('eritrosit').value = String(pasien.eritrosit || '').replace('.', ',');
+                document.getElementById('trombosit').value = String(pasien.trombosit || '').replace('.', ',');
+                document.getElementById('ast').value = String(pasien.ast || '').replace('.', ',');
+                document.getElementById('alt').value = String(pasien.alt || '').replace('.', ',');
+                document.getElementById('bhsag').value = pasien.bhsag || '';
+                document.getElementById('mcv').value = String(pasien.mcv || '').replace('.', ',');
+                document.getElementById('mch').value = String(pasien.mch || '').replace('.', ',');
+                document.getElementById('mchc').value = String(pasien.mchc || '').replace('.', ',');
+                document.getElementById('submitBtn').innerText = 'Perbarui Data';
+            }
+        }
+
+        function updateLabData(event) {
+            event.preventDefault();
+            const pasienId = parseInt(document.getElementById('pasienId').value);
+            
+            if (!pasienId) {
+                alert('Silakan pilih data pasien terlebih dahulu dengan tombol "Edit".');
+                return;
+            }
+
+            const pasienList = getPasienData();
+            const pasienIndex = pasienList.findIndex(p => p.id === pasienId);
+
+            if (pasienIndex !== -1) {
+                // Mengganti koma dengan titik sebelum menyimpan data
+                pasienList[pasienIndex].hemogoblin = document.getElementById('hemogoblin').value.replace(',', '.');
+                pasienList[pasienIndex].hematokrit = document.getElementById('hematokrit').value.replace(',', '.');
+                pasienList[pasienIndex].leukosit = document.getElementById('leukosit').value.replace(',', '.');
+                pasienList[pasienIndex].eritrosit = document.getElementById('eritrosit').value.replace(',', '.');
+                pasienList[pasienIndex].trombosit = document.getElementById('trombosit').value.replace(',', '.');
+                pasienList[pasienIndex].ast = document.getElementById('ast').value.replace(',', '.');
+                pasienList[pasienIndex].alt = document.getElementById('alt').value.replace(',', '.');
+                pasienList[pasienIndex].bhsag = document.getElementById('bhsag').value;
+                pasienList[pasienIndex].mcv = document.getElementById('mcv').value.replace(',', '.');
+                pasienList[pasienIndex].mch = document.getElementById('mch').value.replace(',', '.');
+                pasienList[pasienIndex].mchc = document.getElementById('mchc').value.replace(',', '.');
+
+                savePasienData(pasienList);
+                tampilkanDatapasien();
+                document.getElementById('labForm').reset();
+                document.getElementById('submitBtn').innerText = 'Simpan Data';
+                document.getElementById('pasienId').value = '';
+                alert('Data berhasil diperbarui!');
+            } else {
+                alert('Data pasien tidak ditemukan.');
+            }
+        }
+
+        function tampilkanDatapasien() {
+            const pasienList = getPasienData();
+            const pasienListContainer = document.getElementById('pasienList');
+            pasienListContainer.innerHTML = '';
+
+            for (const pasien of pasienList) {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${pasien.nama}</td>
+                    <td>${pasien.alamat}</td>
+                    <td>${pasien.tanggal}</td>
+                    <td>${String(pasien.hemogoblin || 'N/A').replace('.', ',')}</td>
+                    <td>${String(pasien.hematokrit || 'N/A').replace('.', ',')}</td>
+                    <td>${String(pasien.leukosit || 'N/A').replace('.', ',')}</td>
+                    <td>${String(pasien.eritrosit || 'N/A').replace('.', ',')}</td>
+                    <td>${String(pasien.trombosit || 'N/A').replace('.', ',')}</td>
+                    <td>${String(pasien.ast || 'N/A').replace('.', ',')}</td>
+                    <td>${String(pasien.alt || 'N/A').replace('.', ',')}</td>
+                    <td>${pasien.bhsag || 'N/A'}</td>
+                    <td>${String(pasien.mcv || 'N/A').replace('.', ',')}</td>
+                    <td>${String(pasien.mch || 'N/A').replace('.', ',')}</td>
+                    <td>${String(pasien.mchc || 'N/A').replace('.', ',')}</td>
+                    <td>
+                        <button class="edit-btn" onclick="editData(${pasien.id})">Edit</button>
+                        <button class="print-btn" onclick="cetakpasien(${pasien.id})">Cetak</button>
+                    </td>
+                `;
+                pasienListContainer.appendChild(row);
+            }
+        }
+
+        function cetakpasien(id) {
+            const pasienList = getPasienData();
+            const selectedpasien = pasienList.find(pasien => pasien.id === id);
+
+            if (selectedpasien) {
+                const printWindow = window.open('', '_blank', 'width=800,height=600');
+                
+                printWindow.document.write(`
+                    <!DOCTYPE html>
+                    <html lang="id">
+                    <head>
+                        <meta charset="UTF-8">
+                        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+                        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                        <title>Hasil Lab - Cetak</title>
+                        <style>
+                            body {
+                                font-family: 'Roboto', sans-serif;
+                                margin: 0;
+                                padding: 20px;
+                            }
+                            .header-print {
+                                text-align: center;
+                                border-bottom: 2px solid #000;
+                                padding-bottom: 15px;
+                                margin-bottom: 20px;
+                            }
+                            .header-print h1 {
+                                margin: 0;
+                                font-size: 24px;
+                            }
+                            .info-table {
+                                width: 100%;
+                                border-collapse: collapse;
+                                margin-bottom: 30px;
+                            }
+                            .info-table td {
+                                padding: 8px 15px;
+                                vertical-align: top;
+                            }
+                            .info-table th {
+                                text-align: left;
+                                font-weight: bold;
+                                padding-right: 15px;
+                            }
+                            .lab-table {
+                                width: 100%;
+                                border-collapse: collapse;
+                                margin-bottom: 50px;
+                            }
+                            .lab-table th, .lab-table td {
+                                border: 1px solid #000;
+                                padding: 10px;
+                                text-align: center;
+                            }
+                            .lab-table th {
+                                background-color: #f0f0f0;
+                            }
+                            .signature {
+                                text-align: center;
+                                margin-top: 50px;
+                            }
+                            @media print {
+                                body {
+                                    font-size: 12pt;
+                                }
+                            }
+                        </style>
+                    </head>
+                    <body>
+                        <div class="header-print">
+                            <h1>Laboratorium RSU Imanuel</h1>
+                            <p>Jalan Kenangan No.1, Bandar Lampung</p>
+                            <p>No. Izin : 1425/DINKES-LPG/V/2021 | Telp. (0725)864211 | Email: LaboratoriumImanuel@gmail.com</p>
+                        </div>
+                        
+                        <div class="info-section">
+                            <h2>Hasil Pemeriksaan Laboratorium</h2>
+                            <table class="info-table">
+                                <tr>
+                                    <td><strong>Nama</strong></td><td>: ${selectedpasien.nama}</td>
+                                    <td><strong>Umur</strong></td><td>: ${selectedpasien.umur} tahun</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Jenis Kelamin</strong></td><td>: ${selectedpasien.jekel === 'L' ? 'Laki-laki' : 'Perempuan'}</td>
+                                    <td><strong>Tanggal Periksa</strong></td><td>: ${selectedpasien.tanggal}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Alamat</strong></td><td colspan="3">: ${selectedpasien.alamat}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Diagnosa</strong></td><td>: ${selectedpasien.diagnosa}</td>
+                                    <td><strong>Dokter Pengirim</strong></td><td>: ${selectedpasien.dokter_pengirim}</td>
+                                </tr>
+                            </table>
+                        </div>
+                        
+                        <table class="lab-table">
+                            <thead>
+                                <tr>
+                                    <th>Pemeriksaan</th>
+                                    <th>Hasil</th>
+                                    <th>Satuan</th>
+                                    <th>Nilai Normal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Hemoglobin</td>
+                                    <td>${String(selectedpasien.hemogoblin || 'N/A').replace('.', ',')}</td>
+                                    <td>g/dL</td>
+                                    <td>L: 12,6-17,4; P: 11,7-16,1</td>
+                                </tr>
+                                <tr>
+                                    <td>Hematokrit</td>
+                                    <td>${String(selectedpasien.hematokrit || 'N/A').replace('.', ',')}</td>
+                                    <td>%</td>
+                                    <td>L: 36-52; P: 34-64</td>
+                                </tr>
+                                <tr>
+                                    <td>Leukosit</td>
+                                    <td>${String(selectedpasien.leukosit || 'N/A').replace('.', ',')}</td>
+                                    <td>/mikroliter</td>
+                                    <td>4.500-10.500</td>
+                                </tr>
+                                <tr>
+                                    <td>Eritrosit</td>
+                                    <td>${String(selectedpasien.eritrosit || 'N/A').replace('.', ',')}</td>
+                                    <td>/mikroliter</td>
+                                    <td>L: 4,7-6,1 juta; P: 4,2-5,4 juta</td>
+                                </tr>
+                                <tr>
+                                    <td>Trombosit</td>
+                                    <td>${String(selectedpasien.trombosit || 'N/A').replace('.', ',')}</td>
+                                    <td>/mikroliter</td>
+                                    <td>150.000-450.000</td>
+                                </tr>
+                                <tr>
+                                    <td>AST</td>
+                                    <td>${String(selectedpasien.ast || 'N/A').replace('.', ',')}</td>
+                                    <td>U/L</td>
+                                    <td>0-40</td>
+                                </tr>
+                                <tr>
+                                    <td>ALT</td>
+                                    <td>${String(selectedpasien.alt || 'N/A').replace('.', ',')}</td>
+                                    <td>U/L</td>
+                                    <td>0-45</td>
+                                </tr>
+                                <tr>
+                                    <td>HBsAg</td>
+                                    <td>${selectedpasien.bhsag || 'N/A'}</td>
+                                    <td>-</td>
+                                    <td>Non-Reaktif</td>
+                                </tr>
+                                <tr>
+                                    <td>MCV</td>
+                                    <td>${String(selectedpasien.mcv || 'N/A').replace('.', ',')}</td>
+                                    <td>fL</td>
+                                    <td>80-96</td>
+                                </tr>
+                                <tr>
+                                    <td>MCH</td>
+                                    <td>${String(selectedpasien.mch || 'N/A').replace('.', ',')}</td>
+                                    <td>pg</td>
+                                    <td>27-33</td>
+                                </tr>
+                                <tr>
+                                    <td>MCHC</td>
+                                    <td>${String(selectedpasien.mchc || 'N/A').replace('.', ',')}</td>
+                                    <td>g/dL</td>
+                                    <td>33-36</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        
+                        <div class="signature">
+                            <p>Bandar Lampung, ${selectedpasien.tanggal}</p>
+                            <p><u>Penanggung Jawab</u></p>
+                            <br><br>
+                            <p><strong><u>${selectedpasien.penanggung_jawab}</u></strong></p>
+                            <p>NIP. 11010001156432</p>
+                        </div>
+                    </body>
+                    </html>
+                `);
+
+                printWindow.document.close();
+                printWindow.print();
+            } else {
+                alert('Data pasien tidak ditemukan.');
+            }
+        }
+
+        document.getElementById('labForm').addEventListener('submit', updateLabData);
+        tampilkanDatapasien();
+    </script>
+</body>
+</html>

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Pasien - Rumah Sakit Imanuel</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="main-header">
+        <div class="header-content">
+            <h1 class="logo">RS Imanuel</h1>
+            <nav class="main-nav">
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="data_pasien.html" class="active">Data Pasien</a></li>
+                    <li><a href="data_hasil_lab.html">Data Hasil Lab</a></li>
+                    <li><a href="jadwal dokter.html">Jadwal Dokter</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="page-content">
+        <section class="form-section">
+            <div class="container">
+                <div class="card form-card">
+                    <h2>Input Data Pasien</h2>
+                    <form id="pasienForm">
+                        <div class="form-group">
+                            <label for="nama">Nama:</label>
+                            <input type="text" id="nama" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="umur">Umur:</label>
+                            <input type="number" id="umur" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="jenis_kelamin">Jenis Kelamin:</label>
+                            <select id="jenis_kelamin" required>
+                                <option value="" disabled selected>Pilih Jenis Kelamin</option>
+                                <option value="P">Perempuan</option>
+                                <option value="L">Laki-laki</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="tanggal">Tanggal Periksa:</label>
+                            <input type="date" id="tanggal" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="alamat">Alamat:</label>
+                            <input type="text" id="alamat" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="diagnosa">Diagnosa:</label>
+                            <input type="text" id="diagnosa" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="dokter_pengirim">Dokter Pengirim:</label>
+                            <input type="text" id="dokter_pengirim" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="penanggung_jawab">Penanggung Jawab:</label>
+                            <input type="text" id="penanggung_jawab" required>
+                        </div>
+                        <button type="submit" id="submitBtn">Simpan Data</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <section class="table-section">
+            <div class="container">
+                <div class="card table-card">
+                    <h2>Data Pasien</h2>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Nama</th>
+                                    <th>Umur</th>
+                                    <th>Jenis Kelamin</th>
+                                    <th>Tanggal Periksa</th>
+                                    <th>Alamat</th>
+                                    <th>Diagnosa</th>
+                                    <th>Dokter Pengirim</th>
+                                    <th>Penganggung Jawab</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pasienList"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="main-footer">
+        <p>Hak Cipta © 2025 Rumah Sakit Imanuel. Semua Hak Dilindungi.</p>
+    </footer>
+
+    <script>
+        let dataPasien = null;
+        let isSaveButton = true;
+
+        function generateUniqueId(existingIds) {
+            let id = 1;
+            while (existingIds.includes(id)) {
+                id++;
+            }
+            return id;
+        }
+
+        function simpanData() {
+            const nama = document.getElementById('nama').value;
+            const umur = document.getElementById('umur').value;
+            const alamat = document.getElementById('alamat').value;
+            const jekel = document.getElementById('jenis_kelamin').value;
+            const tanggal = document.getElementById('tanggal').value;
+            const diagnosa = document.getElementById('diagnosa').value;
+            const dokter_pengirim = document.getElementById('dokter_pengirim').value;
+            const penanggung_jawab = document.getElementById('penanggung_jawab').value;
+
+            // Tambahkan data lab baru
+            const hemogoblin = isSaveButton ? '' : dataPasien.hemogoblin;
+            const hematokrit = isSaveButton ? '' : dataPasien.hematokrit;
+            const leukosit = isSaveButton ? '' : dataPasien.leukosit;
+            const eritrosit = isSaveButton ? '' : dataPasien.eritrosit;
+            const trombosit = isSaveButton ? '' : dataPasien.trombosit;
+            const ast = isSaveButton ? '' : dataPasien.ast;
+            const alt = isSaveButton ? '' : dataPasien.alt;
+            const bhsag = isSaveButton ? '' : dataPasien.bhsag;
+            const mcv = isSaveButton ? '' : dataPasien.mcv;
+            const mch = isSaveButton ? '' : dataPasien.mch;
+            const mchc = isSaveButton ? '' : dataPasien.mchc;
+
+            if (!nama || !umur || !alamat || !jekel || !tanggal || !diagnosa || !dokter_pengirim || !penanggung_jawab) {
+                alert('Silakan isi semua kolom dengan benar.');
+                return;
+            }
+
+            let pasienList = localStorage.getItem('pasienList');
+            let existingIds = [];
+            if (!pasienList) {
+                pasienList = [];
+            } else {
+                pasienList = JSON.parse(pasienList);
+                existingIds = pasienList.map(pasien => pasien.id);
+            }
+
+            const id = isSaveButton ? generateUniqueId(existingIds) : dataPasien.id;
+            const pasien = {
+                id,
+                nama,
+                umur,
+                alamat,
+                jekel,
+                tanggal,
+                diagnosa,
+                dokter_pengirim,
+                penanggung_jawab,
+                hemogoblin,
+                hematokrit,
+                leukosit,
+                eritrosit,
+                trombosit,
+                ast,
+                alt,
+                bhsag,
+                mcv,
+                mch,
+                mchc,
+            };
+
+            const indexToUpdate = pasienList.findIndex(p => p.id === pasien.id);
+            if (indexToUpdate !== -1) {
+                pasienList[indexToUpdate] = pasien;
+            } else {
+                pasienList.push(pasien);
+            }
+
+            localStorage.setItem('pasienList', JSON.stringify(pasienList));
+
+            document.getElementById('pasienForm').reset();
+            isSaveButton = true;
+            document.getElementById('submitBtn').innerText = 'Simpan Data';
+
+            tampilkanDatapasien();
+        }
+
+        function hapusData(id) {
+            let pasienList = localStorage.getItem('pasienList');
+            if (pasienList) {
+                pasienList = JSON.parse(pasienList);
+                const index = pasienList.findIndex((pasien) => pasien.id === id);
+                if (index !== -1) {
+                    pasienList.splice(index, 1);
+                    localStorage.setItem('pasienList', JSON.stringify(pasienList));
+                    tampilkanDatapasien();
+                }
+            }
+        }
+
+        function editData(id) {
+            let pasienList = localStorage.getItem('pasienList');
+            if (pasienList) {
+                pasienList = JSON.parse(pasienList);
+                const pasien = pasienList.find((pasien) => pasien.id === id);
+                if (pasien) {
+                    isSaveButton = false;
+                    dataPasien = pasien;
+                    document.getElementById('nama').value = pasien.nama;
+                    document.getElementById('umur').value = pasien.umur;
+                    document.getElementById('alamat').value = pasien.alamat;
+                    document.getElementById('jenis_kelamin').value = pasien.jekel;
+                    document.getElementById('tanggal').value = pasien.tanggal;
+                    document.getElementById('diagnosa').value = pasien.diagnosa;
+                    document.getElementById('dokter_pengirim').value = pasien.dokter_pengirim;
+                    document.getElementById('penanggung_jawab').value = pasien.penanggung_jawab;
+                    document.getElementById('submitBtn').innerText = 'Perbarui Data';
+                }
+            }
+        }
+
+        function tampilkanDatapasien() {
+            const pasienList = localStorage.getItem('pasienList');
+            const pasienListContainer = document.getElementById('pasienList');
+            pasienListContainer.innerHTML = '';
+
+            if (pasienList) {
+                const pasienArray = JSON.parse(pasienList);
+                for (const pasien of pasienArray) {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${pasien.nama}</td>
+                        <td>${pasien.umur}</td>
+                        <td>${pasien.jekel === 'L' ? 'Laki-laki' : 'Perempuan'}</td>
+                        <td>${pasien.tanggal}</td>
+                        <td>${pasien.alamat}</td>
+                        <td>${pasien.diagnosa}</td>
+                        <td>${pasien.dokter_pengirim}</td>
+                        <td>${pasien.penanggung_jawab}</td>
+                        <td>
+                            <button class="edit-btn" onclick="editData(${pasien.id})">Edit</button>
+                            <button class="delete-btn" onclick="hapusData(${pasien.id})">Hapus</button>
+                        </td>
+                    `;
+                    pasienListContainer.appendChild(row);
+                }
+            }
+        }
+
+        document.getElementById('pasienForm').addEventListener('submit', function (event) {
+            event.preventDefault();
+            simpanData();
+        });
+
+        tampilkanDatapasien();
+    </script>
+</body>
+</html>
